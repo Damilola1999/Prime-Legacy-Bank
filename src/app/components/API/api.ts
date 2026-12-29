@@ -190,6 +190,11 @@ export class API {
       .pipe(tap((res) => localStorage.setItem(TOKEN_KEY, res.token)));
   }
 
+  // Assumed endpoint. Confirm the path and response with the backend.
+  forgotPassword(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${API_BASE}/auth/forgot-password`, { email });
+  }
+
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
   }

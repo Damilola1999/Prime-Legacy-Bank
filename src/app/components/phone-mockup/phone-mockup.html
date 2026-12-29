@@ -1,0 +1,51 @@
+<div class="phone" aria-hidden="true">
+  <span class="notch"></span>
+  <div class="screen">
+    <div class="top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <span>PrimeLegacy<span class="accent">Bank</span></span>
+      </div>
+      <svg class="icon bell" viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
+      </svg>
+    </div>
+
+    <p class="greet">{{ greeting() }}</p>
+
+    <div class="balance">
+      <small>Available balance</small>
+      <strong>{{ balance() }}</strong>
+    </div>
+
+    <div class="quick">
+      <div>
+        <span><svg class="icon" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg></span>
+        Send
+      </div>
+      <div>
+        <span><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></span>
+        Add money
+      </div>
+      <div>
+        <span><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5" /></svg></span>
+        Pay bills
+      </div>
+    </div>
+
+    <p class="recent"><span>Recent transactions</span><span class="see">See all →</span></p>
+
+    <ul class="tx">
+      <li>
+        <span class="tx-ico in">↓</span>
+        <div class="tx-info"><b>Money received</b><small>Dec 21</small></div>
+        <em class="tx-amt in">+₦50,000</em>
+      </li>
+      <li>
+        <span class="tx-ico out">↑</span>
+        <div class="tx-info"><b>Bill payment</b><small>Dec 20</small></div>
+        <em class="tx-amt">−₦12,500</em>
+      </li>
+    </ul>
+  </div>
+</div>

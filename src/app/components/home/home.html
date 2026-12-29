@@ -1,1 +1,230 @@
-<p>home works!</p>
+<!-- Top navigation -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a routerLink="/" class="logo" (click)="closeMenu()">
+      <span class="logo-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+
+    <nav class="nav-links" [class.open]="menuOpen()" aria-label="Main">
+      <a href="#features" (click)="closeMenu()">Features</a>
+      <a href="#security" (click)="closeMenu()">Security</a>
+      <a href="#testimonials" (click)="closeMenu()">Testimonials</a>
+      <div class="nav-mobile-actions">
+        <a routerLink="/login" class="btn btn-ghost" (click)="closeMenu()">Log in</a>
+        <a routerLink="/signup" class="btn btn-primary" (click)="closeMenu()">Sign up</a>
+      </div>
+    </nav>
+
+    <div class="nav-actions">
+      <a routerLink="/login" class="btn btn-ghost btn-sm">Log in</a>
+      <a routerLink="/signup" class="btn btn-primary btn-sm">Sign up</a>
+    </div>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-label="Toggle menu"
+    >
+      <svg class="icon" viewBox="0 0 24 24">
+        <path [attr.d]="menuOpen() ? 'M6 6l12 12M18 6 6 18' : 'M3 6h18M3 12h18M3 18h18'" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <span class="blob blob-1" aria-hidden="true"></span>
+  <span class="blob blob-2" aria-hidden="true"></span>
+
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="badge">Modern Banking for a Better You</span>
+      <h1 class="hero-title">
+        <span class="line">Bank Smarter.</span>
+        <span class="line accent">Live Better.</span>
+      </h1>
+      <p class="hero-sub">Modern banking, designed for you. Fast, secure and convenient.</p>
+      <div class="hero-cta">
+        <a routerLink="/signup" class="btn btn-primary btn-lg">
+          Open an account
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+        </a>
+        <a routerLink="/login" class="btn btn-ghost btn-lg">Log in</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="card-3d" aria-hidden="true">
+        <span class="card-chip"></span>
+        <span class="card-logo">P</span>
+        <span class="card-num">•••• •••• 2432</span>
+      </div>
+
+      <app-phone-mockup class="hero-phone" balance="₦2,450,000.00" />
+
+      <div class="float-chip chip-1">
+        <span class="chip-ico in">↓</span>
+        <div><b>Money received</b><small>+₦50,000.00</small></div>
+      </div>
+      <div class="float-chip chip-2">
+        <svg class="icon chip-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+        <div><b>Transfer secured</b><small>PIN verified</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust strip -->
+<div class="container">
+  <ul class="trust-strip" appReveal>
+    <li>
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+      Bank-grade encryption
+    </li>
+    <li>
+      <svg class="icon" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>
+      Transfers in seconds
+    </li>
+    <li>
+      <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+      Bills paid in one tap
+    </li>
+  </ul>
+</div>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="container features-layout">
+    <div class="section-intro" appReveal>
+      <span class="eyebrow">Features</span>
+      <h2>Powerful Features at Your Fingertips</h2>
+      <p>Everything you need to manage your money, all in one secure app.</p>
+      <a routerLink="/signup" class="btn btn-outline">Explore Features →</a>
+    </div>
+
+    <div class="feature-grid">
+      @for (f of features; track f.title; let i = $index) {
+        <article class="feature-card" appReveal [style.--d]="i * 70 + 'ms'">
+          <span class="feature-icon">
+            <svg class="icon" viewBox="0 0 24 24"><path [attr.d]="f.icon" /></svg>
+          </span>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section soft">
+  <div class="container">
+    <h2 class="section-title center" appReveal>How It Works</h2>
+    <ol class="steps">
+      @for (s of steps; track s.title; let i = $index; let last = $last) {
+        <li class="step" appReveal [style.--d]="i * 120 + 'ms'">
+          <span class="step-num">{{ i + 1 }}</span>
+          <span class="step-icon">
+            <svg class="icon" viewBox="0 0 24 24"><path [attr.d]="s.icon" /></svg>
+          </span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </li>
+        @if (!last) {
+          <li class="step-arrow" aria-hidden="true">→</li>
+        }
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- Security -->
+<section class="section" id="security">
+  <div class="container security" appReveal>
+    <div class="security-copy">
+      <span class="security-shield" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+      </span>
+      <div>
+        <h2>Your Security. Our Priority.</h2>
+        <p>Advanced security features to keep your account and transactions safe.</p>
+      </div>
+    </div>
+    <ul class="security-items">
+      @for (item of securityItems; track item.label) {
+        <li>
+          <svg class="icon" viewBox="0 0 24 24"><path [attr.d]="item.icon" /></svg>
+          <span>{{ item.label }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section soft" id="testimonials">
+  <div class="container">
+    <h2 class="section-title center" appReveal>What Our Customers Say</h2>
+    <div class="quotes">
+      @for (t of testimonials; track t.name; let i = $index) {
+        <figure class="quote" [class.active]="i === activeTestimonial()" [attr.aria-hidden]="i !== activeTestimonial()">
+          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote>“{{ t.quote }}”</blockquote>
+          <figcaption>
+            <span class="avatar">{{ t.initials }}</span>
+            <div><b>{{ t.name }}</b><small>{{ t.city }}</small></div>
+          </figcaption>
+        </figure>
+      }
+    </div>
+    <div class="dots" role="tablist" aria-label="Testimonials">
+      @for (t of testimonials; track t.name; let i = $index) {
+        <button
+          type="button"
+          class="dot"
+          [class.active]="i === activeTestimonial()"
+          (click)="goTo(i)"
+          [attr.aria-label]="'Show testimonial ' + (i + 1)"
+        ></button>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Call to action -->
+<section class="container">
+  <div class="cta" appReveal>
+    <div>
+      <h2>Ready to bank smarter?</h2>
+      <p>Open your account in minutes and start banking smarter today.</p>
+    </div>
+    <div class="cta-actions">
+      <a routerLink="/signup" class="btn btn-white btn-lg">Sign up →</a>
+      <a routerLink="/login" class="btn btn-ghost btn-lg">Log in</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <a routerLink="/" class="logo">
+        <span class="logo-mark">P</span>
+        <span>PrimeLegacy<span class="accent">Bank</span></span>
+      </a>
+      <p class="footer-tagline">Secure, convenient and rewarding banking, all in one place.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="mailto:support@primelegacybank.com">support@primelegacybank.com</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+  <p class="copy">© {{ year }} PrimeLegacyBank. All rights reserved.</p>
+</footer>
