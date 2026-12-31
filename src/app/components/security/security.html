@@ -1,1 +1,162 @@
-<p>security works!</p>
+<div class="pg-shell">
+  <aside class="pg-sidebar">
+    <a routerLink="/" class="pg-brand">
+      <span class="pg-brand-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+    <nav class="pg-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="pg-link" [class.active]="link.path === currentPath">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+    <button type="button" class="pg-link pg-logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="pg-main">
+    <header class="pg-head">
+      <div>
+        <p class="pg-eyebrow">Protect</p>
+        <h1>Security</h1>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm pg-mobile-logout" (click)="logout()">Log out</button>
+    </header>
+
+    @if (error()) {
+      <p class="pg-error" role="alert">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="pg-notice" role="status">{{ notice() }}</p>
+    }
+
+    @if (settings(); as s) {
+      <section class="pg-stats">
+        <article class="pg-stat">
+          <span>Transaction PIN</span>
+          <strong>{{ s.hasPin ? 'Set' : 'Not set' }}</strong>
+        </article>
+        <article class="pg-stat">
+          <span>Account</span>
+          <strong>{{ s.frozen ? 'Frozen' : 'Active' }}</strong>
+        </article>
+        <article class="pg-stat">
+          <span>Trusted recipients</span>
+          <strong>{{ s.trustedRecipients.length }}</strong>
+        </article>
+      </section>
+    }
+
+    <div class="pg-grid-2">
+      <section class="pg-card">
+        <h2>{{ settings()?.hasPin ? 'Change PIN' : 'Set a PIN' }}</h2>
+        <div class="pg-form">
+          @if (settings()?.hasPin) {
+            <label class="pg-field full">
+              <span>Current PIN</span>
+              <input type="password" inputmode="numeric" [value]="currentPin()" (input)="currentPin.set(text($event))" />
+            </label>
+          }
+          <label class="pg-field full">
+            <span>New PIN</span>
+            <input type="password" inputmode="numeric" [value]="newPin()" (input)="newPin.set(text($event))" />
+          </label>
+        </div>
+        <div class="pg-actions">
+          <button type="button" class="btn btn-primary" [disabled]="!canSavePin()" (click)="savePin()">Save PIN</button>
+        </div>
+      </section>
+
+      <section class="pg-card">
+        <h2>Freeze account</h2>
+        @if (settings()?.frozen) {
+          <p class="pg-warn">Your account is frozen. Money cannot leave it until you unfreeze it.</p>
+          @if (settings()?.hasPin) {
+            <label class="pg-field">
+              <span>Transaction PIN</span>
+              <input type="password" inputmode="numeric" [value]="unfreezePin()" (input)="unfreezePin.set(text($event))" />
+            </label>
+          }
+          <div class="pg-actions">
+            <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="toggleFreeze()">Unfreeze account</button>
+          </div>
+        } @else {
+          <p class="pg-muted">Freeze your account if you think someone else has access to it.</p>
+          <div class="pg-actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="toggleFreeze()">Freeze account</button>
+          </div>
+        }
+      </section>
+    </div>
+
+    <section class="pg-card">
+      <h2>Trusted recipients</h2>
+      <p class="pg-muted">Transfers to trusted recipients don't raise an unfamiliar-transfer alert.</p>
+
+      @if (settings()?.trustedRecipients?.length) {
+        <ul class="pg-list">
+          @for (acc of settings()?.trustedRecipients; track acc) {
+            <li class="pg-row">
+              <span class="pg-mono">{{ acc }}</span>
+              <button type="button" class="btn btn-outline btn-sm" [disabled]="busy()" (click)="removeRecipient(acc)">
+                Remove
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="pg-empty">No trusted recipients yet.</p>
+      }
+
+      <div class="pg-form">
+        <label class="pg-field">
+          <span>Account number</span>
+          <input type="text" inputmode="numeric" [value]="recipientNumber()" (input)="recipientNumber.set(text($event))" />
+        </label>
+        @if (settings()?.hasPin) {
+          <label class="pg-field">
+            <span>Transaction PIN</span>
+            <input type="password" inputmode="numeric" [value]="recipientPin()" (input)="recipientPin.set(text($event))" />
+          </label>
+        }
+      </div>
+      <div class="pg-actions">
+        <button type="button" class="btn btn-primary" [disabled]="!canAddRecipient()" (click)="addRecipient()">
+          Add trusted recipient
+        </button>
+      </div>
+    </section>
+
+    <section class="pg-card">
+      <h2>Recent alerts</h2>
+      @if (alerts().length) {
+        <ul class="pg-list">
+          @for (a of alerts(); track a.id) {
+            <li class="pg-row">
+              <div>
+                <strong>{{ alertLabel(a.kind) }}</strong>
+                <small>{{ a.message }} · {{ a.createdAt | date: 'MMM d, yyyy, h:mm a' }}</small>
+              </div>
+              <span class="pg-tag" [class.ok]="a.read">{{ a.read ? 'Read' : 'New' }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="pg-empty">No security alerts.</p>
+      }
+    </section>
+  </main>
+
+  <nav class="pg-bottom" aria-label="Mobile">
+    @for (link of bottomLinks; track link.path) {
+      <a [routerLink]="link.path" class="pg-bn" [class.active]="link.path === currentPath">
+        <svg class="icon"><path [attr.d]="link.icon" /></svg>
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+</div>

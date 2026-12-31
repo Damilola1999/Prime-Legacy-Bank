@@ -1,0 +1,182 @@
+/* ---------- Savings page ---------- */
+.sv-notice {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: #e3f7ef;
+  color: #0a6b4b;
+  font-size: 0.9rem;
+}
+
+.sv-error {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: #fde8ea;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.sv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.sv-stat {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.sv-stat span {
+  color: var(--ink-600);
+  font-size: 0.85rem;
+}
+
+.sv-stat strong {
+  font: 700 1.3rem / 1.2 var(--font-display);
+}
+
+.sv-stat strong.good {
+  color: var(--success);
+}
+
+.sv-panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.sv-panel h2 {
+  font-size: 1.05rem;
+}
+
+.sv-form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.sv-field {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--ink-600);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sv-field input,
+.sv-action input {
+  min-width: 0;
+  height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink-900);
+  font: 500 1rem / 1 var(--font-body);
+}
+
+.sv-hint {
+  color: var(--ink-600);
+  font-size: 0.85rem;
+}
+
+.sv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.sv-card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.sv-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sv-card-head strong {
+  font-size: 1rem;
+}
+
+.sv-lock {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #fff6e0;
+  color: #8a5a00;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sv-saved {
+  font: 700 1.4rem / 1.2 var(--font-display);
+}
+
+.sv-saved small {
+  color: var(--ink-400);
+  font: 500 0.85rem var(--font-body);
+}
+
+.sv-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #e6edf9;
+  overflow: hidden;
+}
+
+.sv-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue-500), var(--cyan-400));
+}
+
+.sv-interest {
+  color: var(--ink-600);
+  font-size: 0.85rem;
+}
+
+.sv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sv-action {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sv-action input {
+  flex: 1;
+}
+
+.sv-empty {
+  color: var(--ink-600);
+}
+
+@media (max-width: 900px) {
+  .sv-stats,
+  .sv-form {
+    grid-template-columns: 1fr;
+  }
+}

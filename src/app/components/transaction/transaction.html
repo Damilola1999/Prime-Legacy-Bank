@@ -1,1 +1,206 @@
-<p>transaction works!</p>
+<div class="shell">
+  <!-- Desktop sidebar -->
+  <aside class="sidebar">
+    <a routerLink="/" class="brand">
+      <span class="brand-mark">P</span>
+      <span class="brand-name">PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+
+    <nav class="side-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          class="side-link"
+          [class.active]="link.path === '/transactions'"
+        >
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="side-link logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">History</p>
+        <h1>Transactions</h1>
+      </div>
+      <a routerLink="/dashboard" class="btn btn-outline btn-sm">← Back to dashboard</a>
+    </header>
+
+    <!-- Summary -->
+    <section class="summary">
+      <article class="stat">
+        <span class="stat-label">Showing</span>
+        <strong>{{ visible().length }} of {{ total() }}</strong>
+        <small>transactions</small>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Money in</span>
+        <strong class="in">+{{ totalIn() | currency: 'NGN' : '₦' : '1.2-2' }}</strong>
+        <small>on the loaded list</small>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Money out</span>
+        <strong class="out">-{{ totalOut() | currency: 'NGN' : '₦' : '1.2-2' }}</strong>
+        <small>on the loaded list</small>
+      </article>
+    </section>
+
+    <!-- Filters and search -->
+    <section class="toolbar">
+      <div class="tabs" role="tablist">
+        @for (f of filters; track f.value) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.active]="filter() === f.value"
+            [attr.aria-selected]="filter() === f.value"
+            (click)="setFilter(f.value)"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+
+      <label class="search">
+        <svg class="icon"><path [attr.d]="icons.search" /></svg>
+        <input
+          type="search"
+          placeholder="Search name, reference or category"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+    </section>
+
+    @if (error()) {
+      <p class="error" role="alert">
+        {{ error() }}
+        <button type="button" class="link-btn" (click)="fetch(true)">Retry</button>
+      </p>
+    }
+
+    <div class="content" [class.with-detail]="!!selected()">
+      <!-- Transaction list grouped by day -->
+      <section class="panel">
+        @for (g of groups(); track g.day) {
+          <h2 class="day">{{ g.first | date: 'EEEE, MMM d, yyyy' }}</h2>
+          <ul class="tx-list">
+            @for (t of g.items; track t.id) {
+              <li>
+                <button
+                  type="button"
+                  class="tx"
+                  [class.selected]="selected()?.id === t.id"
+                  (click)="select(t)"
+                >
+                  <span class="tx-icon" [class.credit]="t.type === 'credit'">
+                    <svg class="icon"><path [attr.d]="t.type === 'credit' ? icons.down : icons.up" /></svg>
+                  </span>
+                  <span class="tx-main">
+                    <strong>{{ t.naration || t.counterparty || 'Transaction' }}</strong>
+                    <small>{{ labelFor(t.category) }} · {{ t.createdAt | date: 'shortTime' }}</small>
+                  </span>
+                  <span class="tx-amount" [class.credit]="t.type === 'credit'">
+                    {{ t.type === 'credit' ? '+' : '-' }}{{ t.amount | currency: 'NGN' : '₦' : '1.2-2' }}
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @empty {
+          @if (!loading()) {
+            <p class="empty">No transactions match your filter or search.</p>
+          }
+        }
+
+        @if (loading()) {
+          <p class="empty">Loading…</p>
+        }
+
+        @if (hasMore() && !loading()) {
+          <button type="button" class="btn btn-outline btn-block load-more" (click)="fetch(false)">
+            Load more
+          </button>
+        }
+      </section>
+
+      <!-- Detail panel for the selected transaction -->
+      @if (selected(); as t) {
+        <aside class="panel detail">
+          <div class="detail-head">
+            <span class="tx-icon big" [class.credit]="t.type === 'credit'">
+              <svg class="icon"><path [attr.d]="t.type === 'credit' ? icons.down : icons.up" /></svg>
+            </span>
+            <button type="button" class="close" aria-label="Close details" (click)="selected.set(null)">
+              <svg class="icon"><path [attr.d]="icons.close" /></svg>
+            </button>
+          </div>
+
+          <p class="detail-amount" [class.credit]="t.type === 'credit'">
+            {{ t.type === 'credit' ? '+' : '-' }}{{ t.amount | currency: 'NGN' : '₦' : '1.2-2' }}
+          </p>
+
+          <dl class="facts">
+            <div>
+              <dt>Description</dt>
+              <dd>{{ t.naration || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Counterparty</dt>
+              <dd>{{ t.counterparty || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Category</dt>
+              <dd>{{ labelFor(t.category) }}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{{ t.status | titlecase }}</dd>
+            </div>
+            <div>
+              <dt>Date</dt>
+              <dd>{{ t.createdAt | date: 'MMM d, yyyy, h:mm a' }}</dd>
+            </div>
+            <div>
+              <dt>Balance after</dt>
+              <dd>{{ t.balanceAfter | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt>Reference</dt>
+              <dd class="mono">{{ t.reference }}</dd>
+            </div>
+          </dl>
+        </aside>
+      }
+    </div>
+  </main>
+
+  <!-- Mobile bottom bar -->
+  <nav class="bottom-nav" aria-label="Mobile">
+    <a routerLink="/dashboard" class="bn">
+      <svg class="icon"><path [attr.d]="icons.dashboard" /></svg>
+      Home
+    </a>
+    <a routerLink="/transactions" class="bn active">
+      <svg class="icon"><path [attr.d]="icons.transactions" /></svg>
+      Transactions
+    </a>
+    <a routerLink="/savings" class="bn">
+      <svg class="icon"><path [attr.d]="icons.savings" /></svg>
+      Savings
+    </a>
+    <button type="button" class="bn" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </nav>
+</div>

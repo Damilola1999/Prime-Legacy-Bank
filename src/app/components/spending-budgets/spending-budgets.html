@@ -1,0 +1,152 @@
+<div class="pg-shell">
+  <aside class="pg-sidebar">
+    <a routerLink="/" class="pg-brand">
+      <span class="pg-brand-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+    <nav class="pg-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="pg-link" [class.active]="link.path === currentPath">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+    <button type="button" class="pg-link pg-logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="pg-main">
+    <header class="pg-head">
+      <div>
+        <p class="pg-eyebrow">Insights</p>
+        <h1>Spending and budgets</h1>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm pg-mobile-logout" (click)="logout()">Log out</button>
+    </header>
+
+    @if (error()) {
+      <p class="pg-error" role="alert">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="pg-notice" role="status">{{ notice() }}</p>
+    }
+
+    <section class="pg-stats">
+      <article class="pg-stat">
+        <span>Total spent</span>
+        <strong>{{ totalSpent() | currency: 'NGN' : '₦' : '1.2-2' }}</strong>
+        @if (since()) {
+          <small class="pg-muted">since {{ since() | date: 'MMM d, yyyy' }}</small>
+        }
+      </article>
+      <article class="pg-stat">
+        <span>Biggest category</span>
+        <strong>{{ spendRows()[0]?.label ?? '—' }}</strong>
+      </article>
+      <article class="pg-stat">
+        <span>Budgets set</span>
+        <strong>{{ budgets().length }}</strong>
+      </article>
+    </section>
+
+    <div class="pg-grid-2">
+      <section class="pg-card">
+        <h2>Spending by category</h2>
+        @for (row of spendRows(); track row.value) {
+          <div>
+            <div class="pg-card-head">
+              <span>{{ row.label }}</span>
+              <strong>{{ row.amount | currency: 'NGN' : '₦' : '1.0-0' }}</strong>
+            </div>
+            <div class="pg-bar"><span [style.width.%]="row.percent"></span></div>
+          </div>
+        } @empty {
+          <p class="pg-empty">No spending yet.</p>
+        }
+      </section>
+
+      <section class="pg-card">
+        <h2>Monthly trend</h2>
+        @if (trendRows().length) {
+          <div class="pg-table-wrap">
+            <table class="pg-table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Total spent</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of trendRows(); track row.month) {
+                  <tr>
+                    <td>{{ row.month }}</td>
+                    <td>{{ row.total | currency: 'NGN' : '₦' : '1.0-0' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="pg-empty">No history yet.</p>
+        }
+      </section>
+    </div>
+
+    <section class="pg-card">
+      <h2>Monthly budgets</h2>
+      @if (budgets().length) {
+        <ul class="pg-list">
+          @for (b of budgets(); track b.category) {
+            <li class="pg-row">
+              <div style="flex:1">
+                <strong>{{ categoryLabel(b.category) }}</strong>
+                <div class="pg-bar" [class.over]="b.spent > b.limit"><span [style.width.%]="percent(b)"></span></div>
+                <small>
+                  {{ b.spent | currency: 'NGN' : '₦' : '1.0-0' }} of {{ b.limit | currency: 'NGN' : '₦' : '1.0-0' }}
+                  · {{ b.remaining | currency: 'NGN' : '₦' : '1.0-0' }} left
+                </small>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" [disabled]="busy()" (click)="removeBudget(b.category)">
+                Remove
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="pg-empty">You have no budgets yet.</p>
+      }
+
+      <div class="pg-form">
+        <label class="pg-field">
+          <span>Category</span>
+          <select (change)="categoryFrom($event)">
+            @for (c of categories; track c.value) {
+              <option [value]="c.value" [selected]="budgetCategory() === c.value">{{ c.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="pg-field">
+          <span>Monthly limit in naira</span>
+          <input type="number" [value]="budgetLimit() ?? ''" (input)="budgetLimit.set(num($event))" />
+        </label>
+      </div>
+      <div class="pg-actions">
+        <button type="button" class="btn btn-primary" [disabled]="!canSaveBudget()" (click)="saveBudget()">
+          Save budget
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="pg-bottom" aria-label="Mobile">
+    @for (link of bottomLinks; track link.path) {
+      <a [routerLink]="link.path" class="pg-bn" [class.active]="link.path === currentPath">
+        <svg class="icon"><path [attr.d]="link.icon" /></svg>
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+</div>

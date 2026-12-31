@@ -1,1 +1,289 @@
-<p>loan works!</p>
+<div class="pg-shell">
+  <aside class="pg-sidebar">
+    <a routerLink="/" class="pg-brand">
+      <span class="pg-brand-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+
+    <nav class="pg-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="pg-link" [class.active]="link.path === '/loans'">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="pg-link pg-logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="pg-main">
+    <header class="pg-head">
+      <div>
+        <p class="pg-eyebrow">Borrow</p>
+        <h1>Loans</h1>
+      </div>
+    </header>
+
+    @if (notice()) {
+      <p class="ln-notice" role="status">{{ notice() }}</p>
+    }
+    @if (error()) {
+      <p class="ln-error" role="alert">{{ error() }}</p>
+    }
+
+    <!-- Loan offer and application -->
+    <section class="ln-offer">
+      @if (offer(); as o) {
+        @if (o.eligible) {
+          <div>
+            <p class="ln-label">You can borrow up to</p>
+            <p class="ln-limit">{{ o.limit | currency: 'NGN' : '₦' : '1.0-0' }}</p>
+          </div>
+        } @else {
+          <div>
+            <p class="ln-label">Loan offer</p>
+            <p class="ln-reason">{{ o.reason ?? 'You are not eligible for a loan right now.' }}</p>
+          </div>
+        }
+      } @else {
+        <p class="ln-label">Loading your offer…</p>
+      }
+    </section>
+
+    @if (offer()?.eligible) {
+      <section class="ln-panel">
+        <h2>Apply for a loan</h2>
+
+        <div class="ln-form">
+          <label class="ln-field">
+            <span>Amount</span>
+            <input
+              type="number"
+              [attr.max]="offer()?.limit"
+              placeholder="Amount in naira"
+              [value]="amount() ?? ''"
+              (input)="amount.set(num($event))"
+            />
+          </label>
+
+          <div class="ln-field">
+            <span>Repay over</span>
+            <div class="ln-chips">
+              @for (t of terms; track t) {
+                <button
+                  type="button"
+                  class="ln-chip"
+                  [class.active]="term() === t"
+                  (click)="setTerm(t)"
+                >
+                  {{ t }} {{ t === 1 ? 'month' : 'months' }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <label class="ln-field">
+            <span>Payment day (1 to 28)</span>
+            <input
+              type="number"
+              min="1"
+              max="28"
+              [value]="paymentDay() ?? ''"
+              (input)="paymentDay.set(num($event))"
+            />
+          </label>
+        </div>
+
+        @if (applyError()) {
+          <small class="ln-error-text">{{ applyError() }}</small>
+        }
+
+        <button type="button" class="btn btn-primary" [disabled]="!canApply()" (click)="apply()">
+          {{ applying() ? 'Applying…' : 'Apply for loan' }}
+        </button>
+      </section>
+    }
+
+    <!-- Result of the last application -->
+    @if (application(); as app) {
+      <section class="ln-panel">
+        <div class="ln-panel-head">
+          <h2>Your repayment schedule</h2>
+          <button type="button" class="ln-link" (click)="application.set(null)">Dismiss</button>
+        </div>
+        <dl class="ln-facts">
+          <div>
+            <dt>Total to repay</dt>
+            <dd>{{ app.totalDue | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+          </div>
+          <div>
+            <dt>Due date</dt>
+            <dd>{{ app.dueDate | date: 'MMM d, yyyy' }}</dd>
+          </div>
+        </dl>
+        <div class="ln-table-wrap">
+          <table class="ln-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Date</th>
+                <th>Instalment</th>
+                <th>Interest</th>
+                <th>Principal</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of app.schedule; track row.no) {
+                <tr>
+                  <td>{{ row.no }}</td>
+                  <td>{{ row.date | date: 'MMM d, yyyy' }}</td>
+                  <td>{{ row.instalment | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                  <td>{{ row.interest | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                  <td>{{ row.principal | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                  <td>{{ row.balanceAfter | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- Active and past loans -->
+    <section class="ln-panel">
+      <h2>Your loans</h2>
+
+      @if (loans().length) {
+        <div class="ln-list">
+          @for (loan of loans(); track loan.id) {
+            <article class="ln-loan">
+              <header class="ln-loan-head">
+                <div>
+                  <strong>{{ loan.principal | currency: 'NGN' : '₦' : '1.0-0' }}</strong>
+                  <small>{{ loan.termMonths }} {{ loan.termMonths === 1 ? 'month' : 'months' }} · paid on day {{ loan.paymentDay }}</small>
+                </div>
+                <span class="ln-status" [class.repaid]="loan.status === 'repaid'">
+                  {{ loan.status === 'repaid' ? 'Repaid' : 'Active' }}
+                </span>
+              </header>
+
+              <dl class="ln-facts">
+                <div>
+                  <dt>Balance</dt>
+                  <dd>{{ loan.balance | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+                </div>
+                <div>
+                  <dt>Total due</dt>
+                  <dd>{{ loan.totalDue | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+                </div>
+                <div>
+                  <dt>Next due</dt>
+                  <dd>{{ loan.dueDate | date: 'MMM d, yyyy' }}</dd>
+                </div>
+              </dl>
+
+              @if (loan.status === 'active') {
+                <div class="ln-actions">
+                  <button type="button" class="btn btn-outline btn-sm" (click)="toggleSchedule(loan.id)">
+                    {{ openScheduleId() === loan.id ? 'Hide schedule' : 'Schedule' }}
+                  </button>
+                  <button type="button" class="btn btn-primary btn-sm" (click)="openRepay(loan)">
+                    {{ repayId() === loan.id ? 'Close' : 'Repay' }}
+                  </button>
+                </div>
+              }
+
+              @if (openScheduleId() === loan.id && schedules()[loan.id]; as rows) {
+                <div class="ln-table-wrap">
+                  <table class="ln-table">
+                    <thead>
+                      <tr>
+                        <th>No</th>
+                        <th>Date</th>
+                        <th>Instalment</th>
+                        <th>Interest</th>
+                        <th>Principal</th>
+                        <th>Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of rows; track row.no) {
+                        <tr>
+                          <td>{{ row.no }}</td>
+                          <td>{{ row.date | date: 'MMM d, yyyy' }}</td>
+                          <td>{{ row.instalment | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                          <td>{{ row.interest | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                          <td>{{ row.principal | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                          <td>{{ row.balanceAfter | currency: 'NGN' : '₦' : '1.2-2' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+
+              @if (repayId() === loan.id) {
+                <div class="ln-repay">
+                  @if (payoff(); as q) {
+                    <p>
+                      Full payoff today: <strong>{{ q.payoff | currency: 'NGN' : '₦' : '1.2-2' }}</strong>
+                      (interest owed {{ q.interestOwed | currency: 'NGN' : '₦' : '1.2-2' }})
+                    </p>
+                    <button type="button" class="btn btn-primary btn-sm" [disabled]="repaying()" (click)="payInFull()">
+                      Pay full amount
+                    </button>
+                  } @else {
+                    <p class="ln-label">Loading payoff amount…</p>
+                  }
+
+                  <div class="ln-part">
+                    <input
+                      type="number"
+                      placeholder="Or enter an amount"
+                      [value]="repayAmount() ?? ''"
+                      (input)="repayAmount.set(num($event))"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      [disabled]="repaying() || repayAmount() === null"
+                      (click)="payPart()"
+                    >
+                      {{ repaying() ? 'Paying…' : 'Pay amount' }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      } @else if (!loading()) {
+        <p class="ln-empty">You have no loans yet.</p>
+      }
+    </section>
+  </main>
+
+  <nav class="pg-bottom" aria-label="Mobile">
+    <a routerLink="/dashboard" class="pg-bn">
+      <svg class="icon"><path [attr.d]="icons.dashboard" /></svg>
+      Home
+    </a>
+    <a routerLink="/transactions" class="pg-bn">
+      <svg class="icon"><path [attr.d]="icons.transactions" /></svg>
+      Transactions
+    </a>
+    <a routerLink="/loans" class="pg-bn active">
+      <svg class="icon"><path [attr.d]="icons.loans" /></svg>
+      Loans
+    </a>
+    <button type="button" class="pg-bn" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </nav>
+</div>

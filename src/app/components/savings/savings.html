@@ -1,1 +1,165 @@
-<p>savings works!</p>
+<div class="pg-shell">
+  <aside class="pg-sidebar">
+    <a routerLink="/" class="pg-brand">
+      <span class="pg-brand-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+
+    <nav class="pg-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="pg-link" [class.active]="link.path === '/savings'">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="pg-link pg-logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="pg-main">
+    <header class="pg-head">
+      <div>
+        <p class="pg-eyebrow">Save</p>
+        <h1>Savings goals</h1>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" (click)="toggleNew()">
+        <svg class="icon"><path [attr.d]="showNew() ? icons.close : icons.plus" /></svg>
+        {{ showNew() ? 'Close' : 'New goal' }}
+      </button>
+    </header>
+
+    @if (notice()) {
+      <p class="sv-notice" role="status">{{ notice() }}</p>
+    }
+    @if (error()) {
+      <p class="sv-error" role="alert">{{ error() }}</p>
+    }
+
+    <section class="sv-stats">
+      <article class="sv-stat">
+        <span>Total saved</span>
+        <strong>{{ totalSaved() | currency: 'NGN' : '₦' : '1.2-2' }}</strong>
+      </article>
+      <article class="sv-stat">
+        <span>Interest earned</span>
+        <strong class="good">{{ totalInterest() | currency: 'NGN' : '₦' : '1.2-2' }}</strong>
+      </article>
+      <article class="sv-stat">
+        <span>Goals</span>
+        <strong>{{ goals().length }}</strong>
+      </article>
+    </section>
+
+    @if (showNew()) {
+      <section class="sv-panel">
+        <h2>New goal</h2>
+        <div class="sv-form">
+          <label class="sv-field">
+            <span>Goal name</span>
+            <input type="text" placeholder="e.g. New laptop" [value]="newName()" (input)="newName.set(text($event))" />
+          </label>
+          <label class="sv-field">
+            <span>Target (optional)</span>
+            <input type="number" placeholder="Amount in naira" [value]="newTarget() ?? ''" (input)="newTarget.set(num($event))" />
+          </label>
+          <label class="sv-field">
+            <span>Lock until (optional)</span>
+            <input type="date" [value]="newLock()" (input)="newLock.set(text($event))" />
+          </label>
+        </div>
+        <p class="sv-hint">Money in a locked goal can't be withdrawn until the lock date.</p>
+        <button type="button" class="btn btn-primary" [disabled]="!canCreate()" (click)="createGoal()">
+          {{ creating() ? 'Creating…' : 'Create goal' }}
+        </button>
+      </section>
+    }
+
+    @if (goals().length) {
+      <section class="sv-grid">
+        @for (g of goals(); track g.id) {
+          <article class="sv-card">
+            <header class="sv-card-head">
+              <strong>{{ g.name }}</strong>
+              @if (isLocked(g)) {
+                <span class="sv-lock">Locked until {{ g.lockUntil | date: 'MMM d, yyyy' }}</span>
+              }
+            </header>
+
+            <p class="sv-saved">
+              {{ g.saved | currency: 'NGN' : '₦' : '1.2-2' }}
+              @if (g.target) {
+                <small>of {{ g.target | currency: 'NGN' : '₦' : '1.0-0' }}</small>
+              }
+            </p>
+
+            @if (g.target) {
+              <div class="sv-bar"><span [style.width.%]="percent(g)"></span></div>
+            }
+
+            <p class="sv-interest">
+              Interest earned: {{ g.interestEarned | currency: 'NGN' : '₦' : '1.2-2' }}
+            </p>
+
+            <div class="sv-actions">
+              <button type="button" class="btn btn-primary btn-sm" (click)="open(g.id, 'deposit')">
+                Save money
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                [disabled]="isLocked(g)"
+                (click)="open(g.id, 'withdraw')"
+              >
+                Withdraw
+              </button>
+            </div>
+
+            @if (isOpen(g.id, 'deposit') || isOpen(g.id, 'withdraw')) {
+              <div class="sv-action">
+                <input
+                  type="number"
+                  placeholder="Amount in naira"
+                  [value]="actionAmount() ?? ''"
+                  (input)="actionAmount.set(num($event))"
+                />
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="actionBusy() || actionAmount() === null"
+                  (click)="submitAction()"
+                >
+                  {{ actionBusy() ? 'Please wait…' : action()?.kind === 'deposit' ? 'Save' : 'Withdraw' }}
+                </button>
+              </div>
+            }
+          </article>
+        }
+      </section>
+    } @else if (!loading()) {
+      <p class="sv-empty">You have no savings goals yet. Create one to start saving.</p>
+    }
+  </main>
+
+  <nav class="pg-bottom" aria-label="Mobile">
+    <a routerLink="/dashboard" class="pg-bn">
+      <svg class="icon"><path [attr.d]="icons.dashboard" /></svg>
+      Home
+    </a>
+    <a routerLink="/transactions" class="pg-bn">
+      <svg class="icon"><path [attr.d]="icons.transactions" /></svg>
+      Transactions
+    </a>
+    <a routerLink="/savings" class="pg-bn active">
+      <svg class="icon"><path [attr.d]="icons.savings" /></svg>
+      Savings
+    </a>
+    <button type="button" class="pg-bn" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </nav>
+</div>

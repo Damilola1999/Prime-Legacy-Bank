@@ -1,0 +1,165 @@
+<div class="pg-shell">
+  <aside class="pg-sidebar">
+    <a routerLink="/" class="pg-brand">
+      <span class="pg-brand-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+    <nav class="pg-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="pg-link" [class.active]="link.path === currentPath">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+    <button type="button" class="pg-link pg-logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="pg-main">
+    <header class="pg-head">
+      <div>
+        <p class="pg-eyebrow">Transfer</p>
+        <h1>Send money</h1>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm pg-mobile-logout" (click)="logout()">Log out</button>
+    </header>
+
+    @if (error()) {
+      <p class="pg-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (result(); as tx) {
+      <section class="pg-card">
+        <div class="pg-hero">
+          <span>Transfer sent</span>
+          <strong>-{{ tx.amount | currency: 'NGN' : '₦' : '1.2-2' }}</strong>
+        </div>
+        <dl class="pg-facts">
+          <div>
+            <dt>To</dt>
+            <dd>{{ tx.counterparty || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd class="pg-mono">{{ tx.reference }}</dd>
+          </div>
+          <div>
+            <dt>Balance after</dt>
+            <dd>{{ tx.balanceAfter | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+          </div>
+        </dl>
+        <div class="pg-actions">
+          <button type="button" class="btn btn-primary" (click)="again()">Send another</button>
+          <a routerLink="/dashboard" class="btn btn-outline">Back to dashboard</a>
+        </div>
+      </section>
+    } @else if (step() === 'confirm') {
+      <section class="pg-card">
+        <h2>Confirm transfer</h2>
+        <dl class="pg-facts">
+          <div>
+            <dt>Recipient</dt>
+            <dd>{{ recipient()?.name }}</dd>
+          </div>
+          <div>
+            <dt>Account</dt>
+            <dd class="pg-mono">{{ recipient()?.accountNumber }}</dd>
+          </div>
+          <div>
+            <dt>Amount</dt>
+            <dd>{{ amount() | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+          </div>
+          <div>
+            <dt>Note</dt>
+            <dd>{{ narration() || '—' }}</dd>
+          </div>
+        </dl>
+        @if (budgetWarning()) {
+          <p class="pg-warn">{{ budgetWarning() }}</p>
+        }
+        <div class="pg-actions">
+          <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="back()">Back</button>
+          <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="submit()">
+            {{ busy() ? 'Sending…' : 'Send now' }}
+          </button>
+        </div>
+      </section>
+    } @else {
+      <section class="pg-card">
+        <h2>1. Find the recipient</h2>
+        <div class="pg-form">
+          <label class="pg-field full">
+            <span>Account number</span>
+            <input type="text" inputmode="numeric" [value]="accountNumber()" (input)="onAccount($event)" />
+          </label>
+        </div>
+        <div class="pg-actions">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            [disabled]="looking() || !accountNumber().trim()"
+            (click)="find()"
+          >
+            {{ looking() ? 'Searching…' : 'Find account' }}
+          </button>
+        </div>
+        @if (recipient(); as r) {
+          <div class="pg-row">
+            <div>
+              <strong>{{ r.name }}</strong>
+              <small class="pg-mono">{{ r.accountNumber }}</small>
+            </div>
+            <span class="pg-tag ok">Found</span>
+          </div>
+        }
+      </section>
+
+      @if (recipient()) {
+        <section class="pg-card">
+          <h2>2. Amount</h2>
+          <div class="pg-form">
+            <label class="pg-field">
+              <span>Amount in naira</span>
+              <input type="number" placeholder="e.g. 5000" [value]="amount() ?? ''" (input)="amount.set(num($event))" />
+            </label>
+            <label class="pg-field">
+              <span>Note (optional)</span>
+              <input type="text" [value]="narration()" (input)="narration.set(text($event))" />
+            </label>
+            @if (needsPin()) {
+              <label class="pg-field full">
+                <span>Transaction PIN</span>
+                <input type="password" inputmode="numeric" [value]="pin()" (input)="pin.set(text($event))" />
+              </label>
+            }
+          </div>
+
+          @if (limits(); as l) {
+            <p class="pg-muted">You can still send {{ l.dailyRemaining | currency: 'NGN' : '₦' : '1.0-0' }} today.</p>
+          }
+          @if (amountError()) {
+            <p class="pg-error">{{ amountError() }}</p>
+          }
+
+          <div class="pg-actions">
+            <button type="button" class="btn btn-primary" [disabled]="!canReview() || busy()" (click)="review()">
+              Continue
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </main>
+
+  <nav class="pg-bottom" aria-label="Mobile">
+    @for (link of bottomLinks; track link.path) {
+      <a [routerLink]="link.path" class="pg-bn" [class.active]="link.path === currentPath">
+        <svg class="icon"><path [attr.d]="link.icon" /></svg>
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+</div>

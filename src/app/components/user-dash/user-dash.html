@@ -1,1 +1,277 @@
-<p>user-dash works!</p>
+<div class="shell">
+  <!-- Desktop sidebar -->
+  <aside class="sidebar">
+    <a routerLink="/" class="brand">
+      <span class="brand-mark">P</span>
+      <span class="brand-name">PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+
+    <nav class="side-nav" aria-label="Main">
+      <a routerLink="/dashboard" class="side-link active">
+        <svg class="icon"><path [attr.d]="icons.dashboard" /></svg>
+        Dashboard
+      </a>
+      @for (t of tiles; track t.label) {
+        <a [routerLink]="t.path" class="side-link">
+          <svg class="icon"><path [attr.d]="t.icon" /></svg>
+          {{ t.label }}
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="side-link logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="main">
+    <!-- Logo shown on mobile only -->
+    <a routerLink="/" class="brand brand-mobile">
+      <span class="brand-mark">P</span>
+      <span class="brand-name">PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+
+    <header class="topbar">
+      <h1 class="greet">{{ greeting }}, {{ firstName() || 'there' }}!</h1>
+      <div class="topbar-right">
+        <button type="button" class="icon-btn" aria-label="Notifications">
+          <svg class="icon"><path [attr.d]="icons.bell" /></svg>
+        </button>
+        <div class="avatar" aria-label="Your profile">{{ initials() }}</div>
+      </div>
+    </header>
+
+    @if (adVisible()) {
+      <section class="ad">
+        <span class="ad-badge">Ad</span>
+        <div class="ad-copy">
+          <h2>Put your money to work.</h2>
+          <p>Savings goals earn interest from day one.</p>
+          <a routerLink="/savings" class="btn btn-white btn-sm">Start a goal →</a>
+        </div>
+        <button type="button" class="ad-close" aria-label="Close ad" (click)="adVisible.set(false)">×</button>
+      </section>
+    }
+
+    @if (message()) {
+      <p class="notice" role="status">{{ message() }}</p>
+    }
+
+    <section class="top-grid">
+      <!-- Balance card -->
+      <article class="balance-card">
+        <div class="bc-head">
+          <strong class="bc-name">{{ user()?.name ?? '' }}</strong>
+          <span class="tier">Tier {{ limits()?.tier ?? 1 }}</span>
+        </div>
+        <p class="bc-label">Available balance</p>
+        <div class="bc-amount">
+          @if (showBalance()) {
+            <span>{{ (balance() ?? 0) | currency: 'NGN' : '₦' : '1.2-2' }}</span>
+          } @else {
+            <span>₦ ••••••</span>
+          }
+          <button
+            type="button"
+            class="icon-btn light"
+            (click)="showBalance.set(!showBalance())"
+            [attr.aria-label]="showBalance() ? 'Hide balance' : 'Show balance'"
+          >
+            <svg class="icon"><path [attr.d]="showBalance() ? icons.eyeOff : icons.eye" /></svg>
+          </button>
+        </div>
+        <div class="bc-account">
+          <span>Account number: {{ maskedAccount() }}</span>
+          <button type="button" class="icon-btn light" (click)="copyAccount()" aria-label="Copy account number">
+            <svg class="icon"><path [attr.d]="icons.copy" /></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Action buttons -->
+      <div class="actions">
+        <a routerLink="/transfer" class="btn btn-primary btn-block">
+          <svg class="icon"><path [attr.d]="icons.send" /></svg>
+          Send
+        </a>
+        <button type="button" class="btn btn-outline btn-block" (click)="toggleTopUp()">
+          <svg class="icon"><path [attr.d]="icons.add" /></svg>
+          Add money
+        </button>
+        @if (showTopUp()) {
+          <div class="topup">
+            <input
+              type="number"
+              [attr.min]="limits()?.recieveMin"
+              [attr.max]="limits()?.recieveMax"
+              placeholder="Amount in naira"
+              [value]="topUpAmount() ?? ''"
+              (input)="onAmount($event)"
+            />
+            <button type="button" class="btn btn-primary btn-sm" [disabled]="!canTopUp()" (click)="addMoney()">
+              {{ topUpBusy() ? 'Adding…' : 'Add' }}
+            </button>
+          </div>
+          <p class="topup-hint" [class.error]="!!topUpError()">
+            {{ topUpError() ?? limitHint() }}
+          </p>
+        }
+        <a routerLink="/bills" class="btn btn-outline btn-block">
+          <svg class="icon"><path [attr.d]="icons.bills" /></svg>
+          Pay bills
+        </a>
+      </div>
+
+      <!-- Service tiles -->
+      <nav class="tiles" aria-label="Services">
+        @for (t of tiles; track t.label) {
+          <a [routerLink]="t.path" class="tile">
+            <span class="tile-icon"><svg class="icon"><path [attr.d]="t.icon" /></svg></span>
+            <strong>{{ t.label }}</strong>
+            <small>{{ t.hint }}</small>
+          </a>
+        }
+      </nav>
+    </section>
+
+    <section class="bottom-grid">
+      <!-- Recent transactions -->
+      <article class="panel">
+        <header class="card-head">
+          <h2>Recent Transactions</h2>
+          <a routerLink="/transactions" class="see-all">See all →</a>
+        </header>
+
+        @if (transactions().length) {
+          <ul class="tx-list">
+            @for (t of transactions(); track t.id) {
+              <li class="tx">
+                <span class="tx-icon" [class.credit]="t.type === 'credit'">
+                  <svg class="icon"><path [attr.d]="t.type === 'credit' ? icons.down : icons.up" /></svg>
+                </span>
+                <span class="tx-name">{{ t.naration || t.counterparty || 'Transaction' }}</span>
+                <span class="tx-date">{{ t.createdAt | date: 'MMM d, yyyy' }}</span>
+                <span class="tx-amount" [class.credit]="t.type === 'credit'">
+                  {{ t.type === 'credit' ? '+' : '-' }}{{ t.amount | currency: 'NGN' : '₦' : '1.2-2' }}
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">No transactions yet.</p>
+        }
+      </article>
+
+      <!-- Offers and security -->
+      <article class="panel">
+        <header class="card-head">
+          <h2>Offers and Security</h2>
+        </header>
+        <ul class="offers">
+          @if (limits()?.tier !== 3) {
+            <li>
+              <a routerLink="/kyc" class="offer">
+                <span class="offer-icon"><svg class="icon"><path [attr.d]="icons.upgrade" /></svg></span>
+                <span class="offer-text">
+                  <strong>Upgrade your limit</strong>
+                  <small>Enjoy higher limits today.</small>
+                </span>
+                <svg class="icon chevron"><path [attr.d]="icons.chevron" /></svg>
+              </a>
+            </li>
+          }
+
+          @if (loanOffer()?.eligible) {
+            <li>
+              <a routerLink="/loans" class="offer">
+                <span class="offer-icon"><svg class="icon"><path [attr.d]="icons.loans" /></svg></span>
+                <span class="offer-text">
+                  <strong>Get a loan of up to {{ loanOffer()?.limit | currency: 'NGN' : '₦' : '1.0-0' }}</strong>
+                  <small>With a repayment plan.</small>
+                </span>
+                <span class="terms-tag">Terms apply</span>
+              </a>
+            </li>
+          }
+
+          <li>
+            <a routerLink="/savings" class="offer">
+              <span class="offer-icon"><svg class="icon"><path [attr.d]="icons.savings" /></svg></span>
+              <span class="offer-text">
+                <strong>Savings earned {{ totalInterest() | currency: 'NGN' : '₦' : '1.0-0' }}</strong>
+                <small>Set a target.</small>
+              </span>
+              <svg class="icon chevron"><path [attr.d]="icons.chevron" /></svg>
+            </a>
+          </li>
+
+          @if (security()?.frozen) {
+            <li>
+              <div class="offer danger">
+                <span class="offer-icon"><svg class="icon"><path [attr.d]="icons.freeze" /></svg></span>
+                <span class="offer-text">
+                  <strong>Account frozen</strong>
+                  <small>Contact support to restore access.</small>
+                </span>
+              </div>
+            </li>
+          }
+
+          @if (security()?.hasPin === false) {
+            <li>
+              <a routerLink="/security" class="offer">
+                <span class="offer-icon"><svg class="icon"><path [attr.d]="icons.pin" /></svg></span>
+                <span class="offer-text">
+                  <strong>Set a PIN</strong>
+                  <small>Secure your account.</small>
+                </span>
+                <svg class="icon chevron"><path [attr.d]="icons.chevron" /></svg>
+              </a>
+            </li>
+          }
+        </ul>
+      </article>
+
+      <!-- Savings progress -->
+      <article class="panel savings-panel">
+        <header class="card-head">
+          <h2>Savings Progress</h2>
+        </header>
+        @if (primaryGoal(); as goal) {
+          <div class="ring" [style.background]="ringStyle()">
+            <div class="ring-inner"><strong>{{ goalPercent() }}%</strong></div>
+          </div>
+          <p class="goal-amount">
+            {{ goal.saved | currency: 'NGN' : '₦' : '1.0-0' }} /
+            {{ goal.target | currency: 'NGN' : '₦' : '1.0-0' }}
+          </p>
+          <a routerLink="/savings" class="btn btn-primary btn-sm btn-block">Increase goal</a>
+        } @else {
+          <p class="empty">You have no savings goal yet.</p>
+          <a routerLink="/savings" class="btn btn-primary btn-sm btn-block">Create a goal</a>
+        }
+      </article>
+    </section>
+  </main>
+
+  <!-- Mobile bottom bar -->
+  <nav class="bottom-nav" aria-label="Mobile">
+    <a routerLink="/dashboard" class="bn active">
+      <svg class="icon"><path [attr.d]="icons.dashboard" /></svg>
+      Home
+    </a>
+    <a routerLink="/transactions" class="bn">
+      <svg class="icon"><path [attr.d]="icons.transactions" /></svg>
+      Transactions
+    </a>
+    <a routerLink="/savings" class="bn">
+      <svg class="icon"><path [attr.d]="icons.savings" /></svg>
+      Savings
+    </a>
+    <button type="button" class="bn" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </nav>
+</div>

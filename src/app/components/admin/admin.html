@@ -1,0 +1,113 @@
+<div class="pg-shell">
+  <aside class="pg-sidebar">
+    <a routerLink="/" class="pg-brand">
+      <span class="pg-brand-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+    <nav class="pg-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="pg-link">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+    <button type="button" class="pg-link pg-logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="pg-main">
+    <header class="pg-head">
+      <div>
+        <p class="pg-eyebrow">Admin</p>
+        <h1>KYC review</h1>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm pg-mobile-logout" (click)="logout()">Log out</button>
+    </header>
+
+    @if (error()) {
+      <p class="pg-error" role="alert">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="pg-notice" role="status">{{ notice() }}</p>
+    }
+
+    <div class="pg-tabs" role="tablist">
+      @for (t of tabs; track t) {
+        <button
+          type="button"
+          role="tab"
+          class="pg-tab"
+          [class.active]="status() === t"
+          [attr.aria-selected]="status() === t"
+          (click)="setStatus(t)"
+        >
+          {{ t }}
+        </button>
+      }
+    </div>
+
+    <section class="pg-card">
+      @if (loading()) {
+        <p class="pg-empty">Loading…</p>
+      } @else if (documents().length) {
+        <ul class="pg-list">
+          @for (doc of documents(); track doc._id) {
+            <li class="pg-card" style="padding:1rem">
+              <div class="pg-card-head">
+                <div>
+                  <strong>{{ doc.docType }}</strong>
+                  <small>Ending {{ doc.idLast4 }} · submitted {{ doc.createdAt | date: 'MMM d, yyyy, h:mm a' }}</small>
+                </div>
+                <span class="pg-tag" [class]="'pg-tag ' + statusClass(doc.status)">{{ doc.status }}</span>
+              </div>
+
+              @if (doc.status === 'rejected' && doc.rejectionReason) {
+                <p class="pg-muted">Reason: {{ doc.rejectionReason }}</p>
+              }
+
+              @if (doc.status === 'pending') {
+                @if (rejectId() === doc._id) {
+                  <label class="pg-field">
+                    <span>Reason for rejection</span>
+                    <textarea rows="2" [value]="reason()" (input)="reason.set(text($event))"></textarea>
+                  </label>
+                  <div class="pg-actions">
+                    <button type="button" class="btn btn-outline btn-sm" [disabled]="busyId() === doc._id" (click)="rejectId.set(null)">
+                      Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" [disabled]="busyId() === doc._id" (click)="confirmReject(doc)">
+                      Confirm rejection
+                    </button>
+                  </div>
+                } @else {
+                  <div class="pg-actions">
+                    <button type="button" class="btn btn-primary btn-sm" [disabled]="busyId() === doc._id" (click)="approve(doc)">
+                      {{ busyId() === doc._id ? 'Working…' : 'Approve' }}
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" [disabled]="busyId() === doc._id" (click)="openReject(doc)">
+                      Reject
+                    </button>
+                  </div>
+                }
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="pg-empty">No {{ status() }} documents.</p>
+      }
+    </section>
+  </main>
+
+  <nav class="pg-bottom" aria-label="Mobile">
+    @for (link of bottomLinks; track link.path) {
+      <a [routerLink]="link.path" class="pg-bn">
+        <svg class="icon"><path [attr.d]="link.icon" /></svg>
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+</div>

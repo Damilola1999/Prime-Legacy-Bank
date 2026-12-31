@@ -1,1 +1,102 @@
-<p>kyc works!</p>
+<div class="pg-shell">
+  <aside class="pg-sidebar">
+    <a routerLink="/" class="pg-brand">
+      <span class="pg-brand-mark">P</span>
+      <span>PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+    <nav class="pg-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="pg-link" [class.active]="link.path === currentPath">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+    <button type="button" class="pg-link pg-logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="pg-main">
+    <header class="pg-head">
+      <div>
+        <p class="pg-eyebrow">Verify</p>
+        <h1>Identity verification</h1>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm pg-mobile-logout" (click)="logout()">Log out</button>
+    </header>
+
+    @if (error()) {
+      <p class="pg-error" role="alert">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="pg-notice" role="status">{{ notice() }}</p>
+    }
+
+    <section class="pg-hero">
+      <span>Your current tier</span>
+      <strong>Tier {{ tier() }}</strong>
+      <span>Verify a document to raise your limits.</span>
+    </section>
+
+    <section class="pg-card">
+      <h2>Submit a document</h2>
+      <div class="pg-form">
+        <label class="pg-field">
+          <span>Document type</span>
+          <select (change)="docTypeFrom($event)">
+            @for (d of docTypes; track d.value) {
+              <option [value]="d.value" [selected]="docType() === d.value">{{ d.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="pg-field">
+          <span>ID number (optional)</span>
+          <input type="text" [value]="idNumber()" (input)="idNumber.set(text($event))" />
+        </label>
+        <label class="pg-field full">
+          <span>File key from your upload</span>
+          <input type="text" [value]="fileKey()" (input)="fileKey.set(text($event))" />
+        </label>
+      </div>
+      <p class="pg-warn">Upload the document first. Paste the file key it gives you here.</p>
+      <div class="pg-actions">
+        <button type="button" class="btn btn-primary" [disabled]="!canSubmit()" (click)="submit()">
+          {{ busy() ? 'Submitting…' : 'Submit for review' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="pg-card">
+      <h2>Your documents</h2>
+      @if (documents().length) {
+        <ul class="pg-list">
+          @for (doc of documents(); track doc._id) {
+            <li class="pg-row">
+              <div>
+                <strong>{{ labelFor(doc.docType) }}</strong>
+                <small>Ending {{ doc.idLast4 }} · submitted {{ doc.createdAt | date: 'MMM d, yyyy' }}</small>
+                @if (doc.status === 'rejected' && doc.rejectionReason) {
+                  <small>Reason: {{ doc.rejectionReason }}</small>
+                }
+              </div>
+              <span class="pg-tag" [class]="'pg-tag ' + statusClass(doc.status)">{{ doc.status }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="pg-empty">You have not submitted any documents yet.</p>
+      }
+    </section>
+  </main>
+
+  <nav class="pg-bottom" aria-label="Mobile">
+    @for (link of bottomLinks; track link.path) {
+      <a [routerLink]="link.path" class="pg-bn" [class.active]="link.path === currentPath">
+        <svg class="icon"><path [attr.d]="link.icon" /></svg>
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+</div>

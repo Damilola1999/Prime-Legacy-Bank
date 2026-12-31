@@ -1,1 +1,267 @@
-<p>data-buy works!</p>
+<div class="shell">
+  <!-- Desktop sidebar -->
+  <aside class="sidebar">
+    <a routerLink="/" class="brand">
+      <span class="brand-mark">P</span>
+      <span class="brand-name">PrimeLegacy<span class="accent">Bank</span></span>
+    </a>
+
+    <nav class="side-nav" aria-label="Main">
+      @for (link of navLinks; track link.path) {
+        <a [routerLink]="link.path" class="side-link" [class.active]="link.path === '/bills'">
+          <svg class="icon"><path [attr.d]="link.icon" /></svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="side-link logout" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Pay</p>
+        <h1>Bills</h1>
+      </div>
+      <a routerLink="/dashboard" class="btn btn-outline btn-sm">← Back to dashboard</a>
+    </header>
+
+    @if (success(); as tx) {
+      <!-- Success screen -->
+      <section class="done-card">
+        <span class="done-icon"><svg class="icon"><path [attr.d]="icons.check" /></svg></span>
+        <h2>Payment successful</h2>
+        <p class="done-amount">{{ tx.amount | currency: 'NGN' : '₦' : '1.2-2' }}</p>
+        <dl class="facts">
+          <div>
+            <dt>Description</dt>
+            <dd>{{ tx.naration || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd class="mono">{{ tx.reference }}</dd>
+          </div>
+          <div>
+            <dt>Balance after</dt>
+            <dd>{{ tx.balanceAfter | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+          </div>
+        </dl>
+        <div class="done-actions">
+          <button type="button" class="btn btn-primary" (click)="newPayment()">Make another payment</button>
+          <a routerLink="/dashboard" class="btn btn-outline">Back to dashboard</a>
+        </div>
+      </section>
+    } @else {
+      <div class="bill-grid">
+        <!-- Payment form -->
+        <section class="bill-panel">
+          <div class="svc-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              class="svc-tab"
+              [class.active]="service() === 'airtime'"
+              [attr.aria-selected]="service() === 'airtime'"
+              (click)="setService('airtime')"
+            >
+              Airtime
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="svc-tab"
+              [class.active]="service() === 'data'"
+              [attr.aria-selected]="service() === 'data'"
+              (click)="setService('data')"
+            >
+              Data
+            </button>
+          </div>
+
+          <label class="bill-field">
+            <span>Phone number</span>
+            <input
+              type="tel"
+              inputmode="numeric"
+              placeholder="08012345678"
+              [value]="phone()"
+              (input)="onPhone($event)"
+            />
+            @if (phoneError()) {
+              <small class="bill-error">{{ phoneError() }}</small>
+            }
+          </label>
+
+          <div class="bill-field">
+            <span>Network</span>
+            <div class="chip-row">
+              @for (n of networks; track n) {
+                <button
+                  type="button"
+                  class="chip"
+                  [class.active]="network() === n"
+                  (click)="setNetwork(n)"
+                >
+                  {{ n }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (service() === 'airtime') {
+            <div class="bill-field">
+              <span>Amount</span>
+              <div class="chip-row">
+                @for (q of quickAmounts; track q) {
+                  <button
+                    type="button"
+                    class="chip"
+                    [class.active]="amount() === q"
+                    (click)="pickQuick(q)"
+                  >
+                    {{ q | currency: 'NGN' : '₦' : '1.0-0' }}
+                  </button>
+                }
+              </div>
+              <input
+                type="number"
+                min="50"
+                max="50000"
+                placeholder="Amount, ₦50 to ₦50,000"
+                [value]="amount() ?? ''"
+                (input)="onAmount($event)"
+              />
+              @if (amountError()) {
+                <small class="bill-error">{{ amountError() }}</small>
+              }
+            </div>
+          } @else {
+            <div class="bill-field">
+              <span>Choose a plan</span>
+              @if (plansLoading()) {
+                <p class="bill-empty">Loading plans…</p>
+              } @else {
+                <div class="plan-grid">
+                  @for (p of visiblePlans(); track p.code) {
+                    <button
+                      type="button"
+                      class="plan"
+                      [class.active]="planCode() === p.code"
+                      (click)="pickPlan(p.code)"
+                    >
+                      <strong>{{ p.name }}</strong>
+                      <small>{{ p.price | currency: 'NGN' : '₦' : '1.0-0' }}</small>
+                    </button>
+                  } @empty {
+                    <p class="bill-empty">No data plans for {{ network() }} right now.</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (error()) {
+            <p class="bill-error-box" role="alert">{{ error() }}</p>
+          }
+
+          @if (!confirming()) {
+            <button
+              type="button"
+              class="btn btn-primary btn-block"
+              [disabled]="!canReview()"
+              (click)="review()"
+            >
+              Continue
+            </button>
+          } @else {
+            <!-- Confirm step -->
+            <div class="confirm-box">
+              <h3>Confirm payment</h3>
+              <dl class="facts">
+                <div>
+                  <dt>Service</dt>
+                  <dd>{{ service() === 'airtime' ? 'Airtime' : 'Data' }}</dd>
+                </div>
+                <div>
+                  <dt>Phone</dt>
+                  <dd>{{ phone() }}</dd>
+                </div>
+                <div>
+                  <dt>Network</dt>
+                  <dd>{{ network() }}</dd>
+                </div>
+                <div>
+                  <dt>{{ service() === 'airtime' ? 'Amount' : 'Plan' }}</dt>
+                  <dd>
+                    {{ service() === 'airtime' ? (amount() | currency: 'NGN' : '₦' : '1.0-0') : selectedPlan()?.name }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>You pay</dt>
+                  <dd>{{ payAmount() | currency: 'NGN' : '₦' : '1.2-2' }}</dd>
+                </div>
+              </dl>
+
+              @if (budgetWarning()) {
+                <p class="bill-warn">{{ budgetWarning() }}</p>
+              }
+
+              <div class="confirm-actions">
+                <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="cancel()">
+                  Cancel
+                </button>
+                <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="submit()">
+                  {{ busy() ? 'Paying…' : 'Confirm payment' }}
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+
+        <!-- Recent bill payments -->
+        <aside class="bill-panel">
+          <h2 class="panel-title">Recent bills</h2>
+          @if (recent().length) {
+            <ul class="recent-list">
+              @for (t of recent(); track t.id) {
+                <li>
+                  <span class="recent-name">{{ t.category === 'airtime' ? 'Airtime' : 'Data' }}</span>
+                  <small>{{ t.counterparty || t.naration }} · {{ t.createdAt | date: 'MMM d' }}</small>
+                  <span class="recent-amount">
+                    -{{ t.amount | currency: 'NGN' : '₦' : '1.0-0' }}
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="bill-empty">No bill payments yet.</p>
+          }
+        </aside>
+      </div>
+    }
+  </main>
+
+  <!-- Mobile bottom bar -->
+  <nav class="bottom-nav" aria-label="Mobile">
+    <a routerLink="/dashboard" class="bn">
+      <svg class="icon"><path [attr.d]="icons.dashboard" /></svg>
+      Home
+    </a>
+    <a routerLink="/transactions" class="bn">
+      <svg class="icon"><path [attr.d]="icons.transactions" /></svg>
+      Transactions
+    </a>
+    <a routerLink="/bills" class="bn active">
+      <svg class="icon"><path [attr.d]="icons.bills" /></svg>
+      Bills
+    </a>
+    <button type="button" class="bn" (click)="logout()">
+      <svg class="icon"><path [attr.d]="icons.logout" /></svg>
+      Log out
+    </button>
+  </nav>
+</div>

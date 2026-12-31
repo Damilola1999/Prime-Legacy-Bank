@@ -29,5 +29,74 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./components/user-dash/user-dash').then((m) => m.UserDash),
   },
+
+  {
+    path: 'transactions',
+    title: 'Transactions | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/transaction/transaction').then((m) => m.Transaction),
+  },
+  {
+    path: 'data',
+    title: 'Buy data | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/data-buy/data-buy').then((m) => m.DataBuy),
+  },
+
+  {
+    path: 'savings',
+    title: 'Savings | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/savings/savings').then((m) => m.Savings),
+  },
+  {
+    path: 'loans',
+    title: 'Loans | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/loan/loan').then((m) => m.Loan),
+  },
+  {
+    path: 'transfer',
+    title: 'Send money | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/transfer/transfer').then((m) => m.Transfer),
+  },
+  {
+    path: 'withdraw',
+    title: 'Withdraw | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/withdraw/withdraw').then((m) => m.Withdraw),
+  },
+  {
+    path: 'bills',
+    title: 'Bills | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/bills/bills').then((m) => m.Bills),
+  },
+  {
+    path: 'kyc',
+    title: 'KYC | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/kyc/kyc').then((m) => m.Kyc),
+  },
+  {
+    path: 'security',
+    title: 'Security | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/security/security').then((m) => m.Security),
+  },
+  {
+    path: 'insights',
+    title: 'Insights | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/spending-budgets/spending-budgets').then((m) => m.SpendingBudgets),
+  },
+  {
+    path: 'admin/kyc',
+    title: 'KYC review | PrimeLegacyBank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/admin/admin').then((m) => m.Admin),
+  },
   { path: '**', redirectTo: '' },
 ];
